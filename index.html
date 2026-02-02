@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local-first ToDo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app" data-theme="auto">
+      <header class="top-bar">
+        <div class="top-bar__title" id="top-bar-title">今日</div>
+        <div class="top-bar__actions" id="top-bar-actions"></div>
+      </header>
+
+      <div id="onboarding-banner" class="banner banner--info hidden">
+        <div>
+          <strong>ローカル保存のToDoです。</strong>
+          <p>
+            データは端末内に保存され、同期は未対応（将来対応予定）です。バックアップは設定からエクスポートできます。
+          </p>
+        </div>
+        <button class="button button--ghost" id="dismiss-onboarding">OK</button>
+      </div>
+
+      <div id="missed-reminder-banner" class="banner banner--warning hidden"></div>
+
+      <main class="main">
+        <section id="view-today" class="view">
+          <div class="filter-row">
+            <label class="switch">
+              <input type="checkbox" id="toggle-show-completed" />
+              <span>完了タスクを表示</span>
+            </label>
+          </div>
+          <div class="section" data-section="overdue">
+            <div class="section__header">期限切れ</div>
+            <div class="section__content" id="section-overdue"></div>
+          </div>
+          <div class="section" data-section="today">
+            <div class="section__header">今日</div>
+            <div class="section__content" id="section-today"></div>
+          </div>
+          <div class="section" data-section="next7">
+            <div class="section__header">近日7日</div>
+            <div class="section__content" id="section-next7"></div>
+          </div>
+          <div class="section" data-section="nodue">
+            <div class="section__header">期限なし</div>
+            <div class="section__content" id="section-nodue"></div>
+          </div>
+        </section>
+
+        <section id="view-projects" class="view hidden">
+          <div class="projects-header">
+            <h2>プロジェクト</h2>
+            <button class="button" id="add-project">＋ 新規プロジェクト</button>
+          </div>
+          <div id="project-list" class="project-list"></div>
+          <div id="project-detail" class="project-detail hidden"></div>
+        </section>
+
+        <section id="view-add" class="view hidden">
+          <h2>＋タスク追加</h2>
+          <form id="quick-add-form" class="form">
+            <label>
+              タイトル（必須）
+              <input type="text" id="qa-title" required />
+            </label>
+            <label>
+              プロジェクト（必須）
+              <select id="qa-project" required></select>
+            </label>
+            <div class="grid">
+              <label>
+                優先度
+                <select id="qa-priority">
+                  <option value="1">P1</option>
+                  <option value="2" selected>P2</option>
+                  <option value="3">P3</option>
+                </select>
+              </label>
+              <label>
+                状態
+                <select id="qa-status">
+                  <option value="todo">未着手</option>
+                  <option value="doing">進行中</option>
+                  <option value="done">完了</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid">
+              <label>
+                期限（日付）
+                <input type="date" id="qa-due-date" />
+              </label>
+              <label>
+                期限（時刻）
+                <input type="time" id="qa-due-time" />
+              </label>
+            </div>
+            <fieldset id="qa-reminders" class="fieldset" disabled>
+              <legend>通知（期限設定時のみ有効）</legend>
+              <label><input type="checkbox" value="5" /> 5分前</label>
+              <label><input type="checkbox" value="10" /> 10分前</label>
+              <label><input type="checkbox" value="30" /> 30分前</label>
+              <label><input type="checkbox" value="60" /> 1時間前</label>
+              <label><input type="checkbox" value="180" /> 3時間前</label>
+            </fieldset>
+            <label>
+              メモ
+              <textarea id="qa-note" rows="3"></textarea>
+            </label>
+            <button class="button button--primary" type="submit">保存</button>
+          </form>
+        </section>
+
+        <section id="view-search" class="view hidden">
+          <h2>検索</h2>
+          <input type="search" id="search-input" placeholder="タイトルやメモを検索" />
+          <div class="grid filters">
+            <label>
+              状態
+              <select id="search-status">
+                <option value="">すべて</option>
+                <option value="todo">未着手</option>
+                <option value="doing">進行中</option>
+                <option value="done">完了</option>
+              </select>
+            </label>
+            <label>
+              優先度
+              <select id="search-priority">
+                <option value="">すべて</option>
+                <option value="1">P1</option>
+                <option value="2">P2</option>
+                <option value="3">P3</option>
+              </select>
+            </label>
+            <label>
+              プロジェクト
+              <select id="search-project"></select>
+            </label>
+            <label>
+              期限
+              <select id="search-due">
+                <option value="">すべて</option>
+                <option value="with">期限あり</option>
+                <option value="without">期限なし</option>
+              </select>
+            </label>
+          </div>
+          <div id="search-results" class="task-list"></div>
+        </section>
+
+        <section id="view-settings" class="view hidden">
+          <h2>設定</h2>
+          <div class="settings-group">
+            <h3>テーマ</h3>
+            <select id="theme-select">
+              <option value="auto">自動</option>
+              <option value="light">ライト</option>
+              <option value="dark">ダーク</option>
+            </select>
+          </div>
+          <div class="settings-group">
+            <h3>通知</h3>
+            <div id="notification-status" class="status"></div>
+            <button class="button" id="test-notification">テスト通知</button>
+          </div>
+          <div class="settings-group">
+            <h3>データ</h3>
+            <button class="button" id="export-data">エクスポート（JSON）</button>
+            <div class="import-row">
+              <input type="file" id="import-file" accept="application/json" />
+              <button class="button" id="import-merge">インポート（マージ）</button>
+              <button class="button button--danger" id="import-overwrite">インポート（上書き）</button>
+            </div>
+            <button class="button button--danger" id="reset-data">初期化</button>
+            <button class="button" id="load-sample">サンプル投入</button>
+          </div>
+          <div class="settings-group">
+            <h3>このアプリについて</h3>
+            <ul>
+              <li>データは端末内に保存されます（同期なし）。</li>
+              <li>未起動時の指定時刻通知は保証できません。</li>
+              <li>バックアップはエクスポート/インポートで行えます。</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-item" data-view="today">今日</button>
+        <button class="nav-item" data-view="projects">プロジェクト</button>
+        <button class="nav-item nav-item--add" data-view="add">＋追加</button>
+        <button class="nav-item" data-view="search">検索</button>
+        <button class="nav-item" data-view="settings">設定</button>
+      </nav>
+    </div>
+
+    <div id="task-editor" class="sheet hidden" role="dialog" aria-modal="true">
+      <div class="sheet__content">
+        <h3 id="task-editor-title">タスク編集</h3>
+        <form id="task-editor-form" class="form">
+          <label>
+            タイトル（必須）
+            <input type="text" id="te-title" required />
+          </label>
+          <label>
+            プロジェクト（必須）
+            <select id="te-project" required></select>
+          </label>
+          <div class="grid">
+            <label>
+              優先度
+              <select id="te-priority">
+                <option value="1">P1</option>
+                <option value="2">P2</option>
+                <option value="3">P3</option>
+              </select>
+            </label>
+            <label>
+              状態
+              <select id="te-status">
+                <option value="todo">未着手</option>
+                <option value="doing">進行中</option>
+                <option value="done">完了</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid">
+            <label>
+              期限（日付）
+              <input type="date" id="te-due-date" />
+            </label>
+            <label>
+              期限（時刻）
+              <input type="time" id="te-due-time" />
+            </label>
+          </div>
+          <fieldset id="te-reminders" class="fieldset" disabled>
+            <legend>通知（期限設定時のみ有効）</legend>
+            <label><input type="checkbox" value="5" /> 5分前</label>
+            <label><input type="checkbox" value="10" /> 10分前</label>
+            <label><input type="checkbox" value="30" /> 30分前</label>
+            <label><input type="checkbox" value="60" /> 1時間前</label>
+            <label><input type="checkbox" value="180" /> 3時間前</label>
+          </fieldset>
+          <label>
+            メモ
+            <textarea id="te-note" rows="3"></textarea>
+          </label>
+          <button class="button button--primary" type="submit">保存</button>
+          <button class="button button--ghost" type="button" id="close-task-editor">閉じる</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="project-modal" class="sheet hidden" role="dialog" aria-modal="true">
+      <div class="sheet__content">
+        <h3 id="project-modal-title">プロジェクト</h3>
+        <form id="project-form" class="form">
+          <label>
+            名前（必須）
+            <input type="text" id="project-name" required />
+          </label>
+          <button class="button button--primary" type="submit">保存</button>
+          <button class="button button--ghost" type="button" id="close-project-modal">閉じる</button>
+        </form>
+      </div>
+    </div>
+
+    <template id="task-row-template">
+      <div class="task-row">
+        <button class="status-button"></button>
+        <div class="task-main">
+          <div class="task-title"></div>
+          <div class="task-note"></div>
+        </div>
+        <div class="task-meta">
+          <span class="priority-chip"></span>
+          <span class="due-text"></span>
+        </div>
+        <button class="more-button">⋯</button>
+      </div>
+    </template>
+
+    <template id="project-card-template">
+      <div class="project-card">
+        <div class="project-name"></div>
+        <div class="project-counts"></div>
+      </div>
+    </template>
+
+    <template id="project-detail-template">
+      <div class="project-detail__inner">
+        <button class="button button--ghost" id="project-back">← 一覧へ戻る</button>
+        <div class="project-summary"></div>
+        <div class="project-actions">
+          <button class="button" id="project-add-task">＋追加</button>
+          <button class="button" id="project-edit">編集</button>
+          <button class="button button--danger" id="project-delete">削除</button>
+        </div>
+        <div id="project-task-list" class="task-list"></div>
+      </div>
+    </template>
+
+    <script type="module" src="db.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
