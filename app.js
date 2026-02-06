@@ -80,6 +80,10 @@ const resetButton = document.getElementById('reset-data');
 const loadSampleButton = document.getElementById('load-sample');
 
 const toggleShowCompleted = document.getElementById('toggle-show-completed');
+const statOpenCount = document.getElementById('stat-open-count');
+const statTodayCount = document.getElementById('stat-today-count');
+const statOverdueCount = document.getElementById('stat-overdue-count');
+
 
 let projects = [];
 let tasks = [];
@@ -158,9 +162,9 @@ const updateNotificationStatus = () => {
 
 const updateTopBar = () => {
   const titles = {
-    today: '今日',
-    projects: 'プロジェクト',
-    add: '＋追加',
+    today: 'ホーム',
+    projects: 'リスト',
+    add: '新規',
     search: '検索',
     settings: '設定',
   };
@@ -290,6 +294,16 @@ const renderToday = () => {
     task.dueAt ? task.dueAt > endOfToday && task.dueAt <= endOfNext7 : false
   );
   const noDue = filtered.filter((task) => !task.dueAt);
+
+  if (statOpenCount) {
+    statOpenCount.textContent = String(tasks.filter((task) => task.status !== 'done').length);
+  }
+  if (statTodayCount) {
+    statTodayCount.textContent = String(today.length);
+  }
+  if (statOverdueCount) {
+    statOverdueCount.textContent = String(overdue.length);
+  }
 
   renderTaskList(document.getElementById('section-overdue'), sortTasks(overdue));
   renderTaskList(document.getElementById('section-today'), sortTasks(today));

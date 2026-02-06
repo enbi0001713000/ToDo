@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Local-first ToDo</title>
+    <title>メモ帳＆ToDoリスト</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div id="app" class="app" data-theme="auto">
       <header class="top-bar">
-        <div class="top-bar__title" id="top-bar-title">今日</div>
+        <div class="top-bar__title" id="top-bar-title">ホーム</div>
         <div class="top-bar__actions" id="top-bar-actions"></div>
       </header>
 
@@ -27,6 +27,27 @@
 
       <main class="main">
         <section id="view-today" class="view">
+          <div class="hero-card">
+            <p class="hero-card__eyebrow">ToDoリストリマインダー通知機能付き</p>
+            <h2>メモ帳＆やることリスト</h2>
+            <p class="hero-card__description">
+              今日やることをサッと整理。期限付きタスクには通知を設定して、やり忘れを防ぎましょう。
+            </p>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <span>未完了</span>
+                <strong id="stat-open-count">0</strong>
+              </div>
+              <div class="hero-stat">
+                <span>今日の予定</span>
+                <strong id="stat-today-count">0</strong>
+              </div>
+              <div class="hero-stat">
+                <span>期限切れ</span>
+                <strong id="stat-overdue-count">0</strong>
+              </div>
+            </div>
+          </div>
           <div class="filter-row">
             <label class="switch">
               <input type="checkbox" id="toggle-show-completed" />
@@ -38,7 +59,7 @@
             <div class="section__content" id="section-overdue"></div>
           </div>
           <div class="section" data-section="today">
-            <div class="section__header">今日</div>
+            <div class="section__header">ホーム</div>
             <div class="section__content" id="section-today"></div>
           </div>
           <div class="section" data-section="next7">
@@ -53,7 +74,7 @@
 
         <section id="view-projects" class="view hidden">
           <div class="projects-header">
-            <h2>プロジェクト</h2>
+            <h2>リスト</h2>
             <button class="button" id="add-project">＋ 新規プロジェクト</button>
           </div>
           <div id="project-list" class="project-list"></div>
@@ -191,9 +212,9 @@
       </main>
 
       <nav class="bottom-nav">
-        <button class="nav-item" data-view="today">今日</button>
-        <button class="nav-item" data-view="projects">プロジェクト</button>
-        <button class="nav-item nav-item--add" data-view="add">＋追加</button>
+        <button class="nav-item" data-view="today">ホーム</button>
+        <button class="nav-item" data-view="projects">リスト</button>
+        <button class="nav-item nav-item--add" data-view="add">追加</button>
         <button class="nav-item" data-view="search">検索</button>
         <button class="nav-item" data-view="settings">設定</button>
       </nav>
@@ -259,7 +280,7 @@
 
     <div id="project-modal" class="sheet hidden" role="dialog" aria-modal="true">
       <div class="sheet__content">
-        <h3 id="project-modal-title">プロジェクト</h3>
+        <h3 id="project-modal-title">リスト</h3>
         <form id="project-form" class="form">
           <label>
             名前（必須）
@@ -298,7 +319,7 @@
         <button class="button button--ghost" id="project-back">← 一覧へ戻る</button>
         <div class="project-summary"></div>
         <div class="project-actions">
-          <button class="button" id="project-add-task">＋追加</button>
+          <button class="button" id="project-add-task">追加</button>
           <button class="button" id="project-edit">編集</button>
           <button class="button button--danger" id="project-delete">削除</button>
         </div>
